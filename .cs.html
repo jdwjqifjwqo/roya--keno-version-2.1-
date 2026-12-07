@@ -1,78 +1,617 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
+  <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#07111f">
-  <title>Royal Keno — Demo</title>
+  <title>Royal Keno — Playable Demo</title>
   <style>
-    :root{color-scheme:dark;--bg:#07111f;--panel:#101d31;--tile:#1b2b45;--gold:#f5bf55;--blue:#3478f6;--green:#32d399;--muted:#a9b5c8}
-    *{box-sizing:border-box}body{margin:0;min-height:100vh;padding:20px;font:16px/1.45 system-ui,-apple-system,Segoe UI,sans-serif;color:#f5f7fb;background:radial-gradient(ellipse at top,#183a67 0,#0b1729 45%,var(--bg) 100%)}
-    button,input{font:inherit}button{border:0;border-radius:10px;padding:11px 16px;font-weight:800;color:#fff;background:var(--blue);cursor:pointer}button:disabled{opacity:.5;cursor:not-allowed}button:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:2px}
-    .app{max-width:1000px;margin:auto;display:grid;gap:16px}.top,.panel{background:rgba(16,29,49,.95);border:1px solid #ffffff24;border-radius:18px;padding:20px}.top{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;border-color:#f5bf5555}.brand{font-size:clamp(1.35rem,4vw,2rem);font-weight:950;color:var(--gold);letter-spacing:.04em}.sub,.muted{color:var(--muted);font-size:.9rem}.stats{display:flex;gap:10px;flex-wrap:wrap}.stat{background:#07111f99;border:1px solid #ffffff20;border-radius:12px;padding:9px 14px;min-width:125px}.stat small{display:block;color:var(--muted);text-transform:uppercase;font-size:.68rem;letter-spacing:.08em}.stat strong{font-size:1.25rem;color:var(--green);font-variant-numeric:tabular-nums}
-    .panel{display:grid;gap:15px}.panel h1,.panel h2{margin:0;color:var(--gold);font-size:1.1rem}.board{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:7px}.num{aspect-ratio:1;border:1px solid #ffffff24;border-radius:10px;background:var(--tile);padding:0;font-size:clamp(.75rem,2vw,1rem);transition:transform .15s,background .2s,box-shadow .2s}.num:hover{transform:translateY(-2px)}.num.selected{background:#2359aa;outline:2px solid #fff}.num.drawn{background:var(--gold);color:#142033}.num.hit{background:var(--green);color:#04271d;box-shadow:0 0 16px #32d39999}.num.spinning{animation:tileSpin .42s ease-in-out infinite alternate}@keyframes tileSpin{to{transform:rotateY(180deg) scale(.9);filter:brightness(1.6)}}
-    .controls{display:flex;align-items:end;gap:10px;flex-wrap:wrap}.field{min-width:130px;flex:1}.field label{display:block;margin-bottom:5px;color:var(--muted);font-size:.82rem}.field input{width:100%;padding:10px 12px;border:1px solid #ffffff2b;border-radius:10px;color:#fff;background:#07111f}.gold{background:var(--gold);color:#1b2230}.green{background:#168a68}.ghost{background:#22334c;border:1px solid #ffffff25}.paypal{background:#0878b9}.cash{background:#3a465b}.status{border:1px solid #ffffff20;border-radius:12px;background:#07111f;padding:13px;min-height:50px}.actions{display:flex;gap:10px;flex-wrap:wrap}.payline{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.reels{display:flex;justify-content:center;gap:10px;min-height:82px;align-items:center}.reel{min-width:78px;text-align:center;padding:12px 14px;border:1px solid #f5bf5570;border-radius:14px;background:linear-gradient(145deg,#243b5d,#0b1424);font-size:1.5rem;font-weight:950;color:var(--gold);box-shadow:0 0 18px #f5bf5522}.reel.spinning{animation:reel .12s linear infinite alternate}@keyframes reel{to{transform:translateY(-5px);filter:brightness(1.7)}}.bonus{display:none;position:fixed;inset:0;z-index:5;place-items:center;padding:20px;background:#020610df;backdrop-filter:blur(8px)}.bonus.show{display:grid;animation:fade .35s ease}@keyframes fade{from{opacity:0}to{opacity:1}}.bonus-card{width:min(560px,100%);text-align:center;padding:26px;border:1px solid #f5bf55a8;border-radius:22px;background:radial-gradient(ellipse at top,#264a75,#101827 70%);box-shadow:0 0 70px #f5bf5530}.bonus-card h2{font-size:clamp(1.7rem,6vw,3rem);color:var(--gold);margin:0 0 6px}.bonus-card p{color:#d7e2f2}.bonus-card .reels{margin:18px 0}.notice{font-size:.78rem;color:#bac6d8;border-top:1px solid #ffffff20;padding-top:12px}.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
-    @media(max-width:520px){body{padding:10px}.top,.panel{padding:14px}.board{gap:4px}.num{border-radius:7px}.stat{min-width:105px}}
-    @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important}}
+    :root {
+      color-scheme: dark;
+      --background: #07111f;
+      --panel: #101d31;
+      --tile: #1b2b45;
+      --gold: #f5bf55;
+      --blue: #3478f6;
+      --green: #32d399;
+      --muted: #a9b5c8;
+      --border: rgba(255,255,255,.14);
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    body {
+      min-height: 100vh;
+      margin: 0;
+      padding: 20px;
+      color: #f5f7fb;
+      background: radial-gradient(ellipse at top, #183a67 0, #0b1729 48%, var(--background) 100%);
+      font: 16px/1.45 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    button, input, select { font: inherit; }
+    button, .button-link {
+      display: inline-flex;
+      min-height: 42px;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      border: 0;
+      border-radius: 10px;
+      padding: 10px 15px;
+      color: #fff;
+      background: var(--blue);
+      font-weight: 800;
+      text-align: center;
+      text-decoration: none;
+      cursor: pointer;
+    }
+    button:hover, .button-link:hover { filter: brightness(1.12); }
+    button:disabled { cursor: not-allowed; opacity: .48; }
+    button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible {
+      outline: 3px solid #fff;
+      outline-offset: 3px;
+    }
+    .app { display: grid; width: min(1120px, 100%); gap: 16px; margin: 0 auto; }
+    .topbar, .panel {
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 20px;
+      background: rgba(16,29,49,.96);
+    }
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      border-color: rgba(245,191,85,.42);
+    }
+    .brand { color: var(--gold); font-size: clamp(1.4rem,4vw,2rem); font-weight: 950; letter-spacing: .05em; }
+    .subtitle, .muted { color: var(--muted); font-size: .9rem; }
+    .stats { display: flex; flex-wrap: wrap; gap: 9px; }
+    .stat { min-width: 120px; border: 1px solid var(--border); border-radius: 12px; padding: 8px 12px; background: #07111f99; }
+    .stat-label { display: block; color: var(--muted); font-size: .67rem; letter-spacing: .07em; text-transform: uppercase; }
+    .stat-value { color: var(--green); font-size: 1.2rem; font-variant-numeric: tabular-nums; font-weight: 900; }
+    .panel { display: grid; gap: 15px; }
+    h1, h2, h3 { margin: 0; }
+    h1, h2 { color: var(--gold); font-size: 1.15rem; }
+    .board { display: grid; grid-template-columns: repeat(10,minmax(0,1fr)); gap: 7px; }
+    .number {
+      aspect-ratio: 1;
+      min-width: 0;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0;
+      background: var(--tile);
+      font-size: clamp(.72rem,2vw,1rem);
+      font-variant-numeric: tabular-nums;
+      transition: transform .14s ease, box-shadow .2s ease, background .2s ease;
+    }
+    .number:hover { transform: translateY(-2px); }
+    .number.selected { background: #2359aa; outline: 2px solid #fff; outline-offset: 1px; }
+    .number.drawn { color: #142033; background: var(--gold); box-shadow: 0 0 13px #f5bf5570; }
+    .number.hit { color: #04271d; background: var(--green); box-shadow: 0 0 18px #32d399a8; }
+    .number.bonus-hit { color: #fff; background: linear-gradient(135deg,#29c991,#3278ef,#f5bf55); box-shadow: 0 0 20px #f5bf55; }
+    .number.spinning { animation: tile-spin .34s ease-in-out infinite alternate; }
+    @keyframes tile-spin { to { transform: rotateY(180deg) scale(.9); filter: brightness(1.6); } }
+    .controls, .actions, .status-row { display: flex; flex-wrap: wrap; align-items: end; gap: 10px; }
+    .field { min-width: 145px; flex: 1 1 145px; }
+    .field label { display: block; margin: 0 0 5px; color: var(--muted); font-size: .8rem; }
+    .field input, .field select {
+      width: 100%;
+      min-height: 42px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 11px;
+      color: #fff;
+      background: #07111f;
+    }
+    .gold { color: #1b2230; background: var(--gold); }
+    .green { background: #168a68; }
+    .ghost { border: 1px solid var(--border); background: #22334c; }
+    .paypal { background: #0878b9; }
+    .cash { background: #3a465b; }
+    .status {
+      min-height: 48px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      background: #07111f;
+    }
+    .section-heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+    .reels { display: flex; min-height: 70px; align-items: center; justify-content: center; gap: 10px; }
+    .reel {
+      min-width: 74px;
+      border: 1px solid #f5bf5570;
+      border-radius: 13px;
+      padding: 11px 14px;
+      color: var(--gold);
+      background: linear-gradient(145deg,#243b5d,#0b1424);
+      box-shadow: 0 0 18px #f5bf5522;
+      font-size: 1.45rem;
+      font-weight: 950;
+      text-align: center;
+    }
+    .reel.spinning { animation: reel-spin .11s linear infinite alternate; }
+    @keyframes reel-spin { to { transform: translateY(-4px); filter: brightness(1.7); } }
+    .summary { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+    .summary strong { font-variant-numeric: tabular-nums; }
+    details { border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px; background: #07111f88; }
+    summary { color: var(--gold); font-weight: 800; cursor: pointer; }
+    .payout-table { width: 100%; margin-top: 12px; border-collapse: collapse; font-size: .84rem; }
+    .payout-table th, .payout-table td { border-bottom: 1px solid var(--border); padding: 7px; text-align: center; }
+    .payout-table th { color: var(--muted); }
+    .fine-print { margin: 0; border-top: 1px solid var(--border); padding-top: 12px; color: #bac6d8; font-size: .78rem; }
+    .bonus-overlay {
+      position: fixed;
+      z-index: 5;
+      inset: 0;
+      display: none;
+      place-items: center;
+      padding: 20px;
+      background: rgba(2,6,16,.88);
+      backdrop-filter: blur(8px);
+    }
+    .bonus-overlay.show { display: grid; animation: fade-in .3s ease; }
+    @keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+    .bonus-card {
+      width: min(560px,100%);
+      border: 1px solid #f5bf55a8;
+      border-radius: 22px;
+      padding: 25px;
+      background: radial-gradient(ellipse at top,#264a75,#101827 72%);
+      box-shadow: 0 0 75px #f5bf5535;
+      text-align: center;
+      animation: celebrate .65s ease both;
+    }
+    @keyframes celebrate { 0% { transform: scale(.78) rotate(-2deg); } 65% { transform: scale(1.04) rotate(1deg); } 100% { transform: scale(1); } }
+    .bonus-card h2 { margin-bottom: 6px; font-size: clamp(1.8rem,7vw,3rem); }
+    .bonus-card p { color: #d7e2f2; }
+    .bonus-card .reels { margin: 18px 0; }
+    .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+    @media (max-width:560px) {
+      body { padding: 10px; }
+      .topbar, .panel { padding: 14px; }
+      .board { gap: 4px; }
+      .number { border-radius: 7px; }
+      .stat { min-width: 100px; }
+    }
+    @media (prefers-reduced-motion:reduce) {
+      *,*::before,*::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; }
+    }
   </style>
 </head>
 <body>
   <main class="app">
-    <header class="top">
-      <div><div class="brand">ROYAL KENO</div><div class="sub">Pick up to 10 numbers · 20-number draw · bonus multiplier reels</div></div>
-      <div class="stats" aria-label="Game totals">
-        <div class="stat"><small>Demo credits</small><strong id="balance">$100.00</strong></div>
-        <div class="stat"><small>Last win</small><strong id="lastWin">$0.00</strong></div>
-        <div class="stat"><small>Bonus games</small><strong id="bonusCount">0</strong></div>
+    <header class="topbar">
+      <div>
+        <div class="brand">ROYAL KENO</div>
+        <div class="subtitle">Pick 1–10 numbers · 20-ball draw · bonus multiplier reels</div>
+      </div>
+      <div class="stats" aria-label="Game balance">
+        <div class="stat"><span class="stat-label">Demo balance</span><strong class="stat-value" id="balance">$100.00</strong></div>
+        <div class="stat"><span class="stat-label">Pending win</span><strong class="stat-value" id="pendingWin">$0.00</strong></div>
+        <div class="stat"><span class="stat-label">Bonus plays</span><strong class="stat-value" id="bonusCount">0</strong></div>
       </div>
     </header>
-    <section class="panel" aria-labelledby="boardTitle">
-      <h1 id="boardTitle">Choose your numbers <span class="muted">(1–80)</span></h1>
+
+    <section class="panel" aria-labelledby="boardHeading">
+      <div class="section-heading">
+        <h1 id="boardHeading">Choose your numbers <span class="muted">(1–80)</span></h1>
+        <span class="muted" id="pickCount">0 / 10 selected</span>
+      </div>
       <div class="board" id="board" role="group" aria-label="Keno number board"></div>
       <div class="controls">
-        <div class="field"><label for="wager">Demo wager ($)</label><input id="wager" type="number" min="1" max="100" step="1" value="5"></div>
+        <div class="field">
+          <label for="wager">Demo wager ($1–$100)</label>
+          <input id="wager" type="number" min="1" max="100" step="1" value="5" inputmode="decimal">
+        </div>
         <button class="gold" id="quickPick" type="button">Quick pick 6</button>
-        <button class="ghost" id="clear" type="button">Clear picks</button>
+        <button class="ghost" id="clearPicks" type="button">Clear picks</button>
         <button class="green" id="draw" type="button">Drop 20 numbers</button>
       </div>
-      <div class="status" id="status" role="status" aria-live="polite">Select up to 10 numbers, set a demo wager, then drop the balls.</div>
-      <h2>Multiplier reels</h2>
-      <div class="reels" id="reels" aria-label="Multiplier reels"><span class="reel">1×</span><span class="reel">1×</span><span class="reel">1×</span></div>
-      <div class="payline"><strong>Potential demo payout: <span id="potential">$0.00</span></strong><span class="muted" id="hitSummary">No draw yet</span></div>
-      <div class="actions">
-        <button class="gold" id="payout" type="button" disabled>Collect demo payout</button>
-        <button class="paypal" id="cashout" type="button">Open PayPal link</button>
-        <button class="cash" id="cashHandler" type="button">Cash handler info</button>
-        <button class="ghost" id="sound" type="button" aria-pressed="true">Sound: on</button>
+      <div class="status" id="status" role="status" aria-live="polite">Select at least one number, set your demo wager, then drop the balls.</div>
+      <div class="section-heading"><h2>Multiplier reels</h2><span class="muted">Each round spins a demo multiplier</span></div>
+      <div class="reels" id="mainReels" aria-label="Multiplier reels">
+        <span class="reel">1×</span><span class="reel">1×</span><span class="reel">1×</span>
       </div>
-      <p class="notice">Demo only: credits, wagers, wins, bonus games, and payout are simulated in this browser and have no cash value. No deposits or payments are processed here. PayPal opens an external link and does not transfer or guarantee winnings. A real cash handler requires a configured, compliant payment service.</p>
+      <div class="summary">
+        <strong>Potential demo payout: <span id="potential">$0.00</span></strong>
+        <span class="muted" id="hitSummary">No draw yet</span>
+      </div>
+      <div class="actions">
+        <button class="gold" id="collect" type="button" disabled>Collect demo payout</button>
+        <a class="button-link paypal" id="paypalLink" href="https://www.paypal.com/paypalme/JodyDulus" target="_blank" rel="noopener noreferrer">Open PayPal link</a>
+        <button class="cash" id="cashHandler" type="button">Cash handler info</button>
+        <button class="ghost" id="soundToggle" type="button" aria-pressed="true">Sound: on</button>
+        <button class="ghost" id="resetDemo" type="button">Reset demo balance</button>
+      </div>
+      <details>
+        <summary>View demo payout table</summary>
+        <div style="overflow-x:auto">
+          <table class="payout-table" id="payoutTable"></table>
+        </div>
+      </details>
+      <p class="fine-print">Demo only: balance, wagers, wins, bonus plays, and payouts are simulated in this browser and have no cash value. No deposits or withdrawals are processed. The PayPal link opens the recipient’s external PayPal page; it does not cash out or pay winnings. A cash handler requires a real, compliant payment provider and server-side transaction processing.</p>
     </section>
   </main>
-  <div class="bonus" id="bonus" role="dialog" aria-modal="true" aria-labelledby="bonusTitle">
-    <div class="bonus-card"><h2 id="bonusTitle">BIG WIN!</h2><p id="bonusMessage">Your demo multiplier is ready.</p><div class="reels" id="bonusReels"></div><button class="gold" id="closeBonus" type="button">Back to game</button></div>
+
+  <div class="bonus-overlay" id="bonusOverlay" role="dialog" aria-modal="true" aria-labelledby="bonusTitle">
+    <div class="bonus-card">
+      <h2 id="bonusTitle">BONUS WIN!</h2>
+      <p id="bonusMessage">Your demo bonus is ready.</p>
+      <div class="reels" id="bonusReels"></div>
+      <button class="gold" id="closeBonus" type="button">Back to game</button>
+    </div>
   </div>
+
   <script>
     (() => {
+      'use strict';
+
+      const STORAGE_KEY = 'royal-keno-demo-v2';
+      const PAYPAL_URL = 'https://www.paypal.com/paypalme/JodyDulus';
+      const DRAW_COUNT = 20;
+      const MAX_PICKS = 10;
+      const MAX_WAGER = 100;
+      const BONUS_NUMBERS = new Set([7, 14, 21, 28, 35, 42, 49, 56, 63, 70]);
+      const MULTIPLIERS = [1, 2, 3, 5, 10];
+      const PAYTABLE = {
+        1: { 1: 3 },
+        2: { 2: 12 },
+        3: { 2: 1, 3: 42 },
+        4: { 2: 1, 3: 5, 4: 110 },
+        5: { 3: 2, 4: 18, 5: 400 },
+        6: { 3: 1, 4: 6, 5: 90, 6: 1200 },
+        7: { 3: 1, 4: 3, 5: 25, 6: 250, 7: 2500 },
+        8: { 4: 2, 5: 12, 6: 90, 7: 800, 8: 5000 },
+        9: { 4: 2, 5: 5, 6: 40, 7: 250, 8: 1500, 9: 7500 },
+        10: { 0: 2, 5: 2, 6: 20, 7: 80, 8: 500, 9: 2500, 10: 10000 }
+      };
       const $ = (id) => document.getElementById(id);
-      const board = $('board'), status = $('status'), payoutButton = $('payout');
-      const paypalUrl = 'https://www.paypal.com/paypalme/JodyDulus';
-      const paytable = {1:{1:3},2:{2:12},3:{2:1,3:42},4:{2:1,3:5,4:110},5:{3:2,4:18,5:400},6:{3:1,4:6,5:90,6:1200},7:{3:1,4:3,5:25,6:250,7:2500},8:{4:2,5:12,6:90,7:800,8:5000},9:{4:2,5:5,6:40,7:250,8:1500,9:7500},10:{0:2,5:2,6:20,7:80,8:500,9:2500,10:10000}};
-      const state = { balance:100, selected:new Set(), drawn:[], pending:0, bonus:0, busy:false, sound:true, audio:null };
-      const money = (n) => '$' + n.toFixed(2);
-      const update = () => { $('balance').textContent=money(state.balance); $('bonusCount').textContent=state.bonus; $('potential').textContent=money(state.pending); payoutButton.disabled=state.pending<=0; };
-      for(let n=1;n<=80;n++){const b=document.createElement('button');b.type='button';b.className='num';b.textContent=n;b.setAttribute('aria-label',`Number ${n}`);b.setAttribute('aria-pressed','false');b.addEventListener('click',()=>{if(state.busy)return;if(state.selected.has(n)){state.selected.delete(n);b.classList.remove('selected');b.setAttribute('aria-pressed','false')}else if(state.selected.size<10){state.selected.add(n);b.classList.add('selected');b.setAttribute('aria-pressed','true')}else status.textContent='Choose no more than 10 numbers.';});board.appendChild(b)}
-      const tiles=[...board.children];
-      function tone(freq=500,duration=.11,kind='sine',volume=.045){if(!state.sound)return;try{state.audio ||= new (window.AudioContext||window.webkitAudioContext)();if(state.audio.state==='suspended')state.audio.resume();const osc=state.audio.createOscillator(),gain=state.audio.createGain();osc.type=kind;osc.frequency.setValueAtTime(freq,state.audio.currentTime);osc.frequency.exponentialRampToValueAtTime(Math.max(80,freq*.58),state.audio.currentTime+duration);gain.gain.setValueAtTime(volume,state.audio.currentTime);gain.gain.exponentialRampToValueAtTime(.001,state.audio.currentTime+duration);osc.connect(gain);gain.connect(state.audio.destination);osc.start();osc.stop(state.audio.currentTime+duration)}catch(_){}}
-      const wait=(ms)=>new Promise(resolve=>setTimeout(resolve,ms));
-      $('quickPick').addEventListener('click',()=>{if(state.busy)return;$('clear').click();const pool=Array.from({length:80},(_,i)=>i+1);for(let i=0;i<6;i++){const j=i+Math.floor(Math.random()*(pool.length-i));[pool[i],pool[j]]=[pool[j],pool[i]];tiles[pool[i]-1].click()}});
-      $('clear').addEventListener('click',()=>{if(state.busy)return;state.selected.clear();tiles.forEach(t=>{t.classList.remove('selected','drawn','hit');t.setAttribute('aria-pressed','false')});state.drawn=[];state.pending=0;$('lastWin').textContent=money(0);$('hitSummary').textContent='Picks cleared';update()});
-      $('draw').addEventListener('click',async()=>{if(state.busy)return;const wager=Number($('wager').value);if(!Number.isFinite(wager)||wager<1||wager>100){status.textContent='Enter a demo wager between $1 and $100.';return}if(state.selected.size<1){status.textContent='Pick at least one number first.';return}if(state.balance<wager){status.textContent='Not enough demo credits. Collect a demo payout or restart the page.';return}state.busy=true;state.balance-=wager;state.pending=0;state.drawn=[];state.bonus=0;update();tiles.forEach(t=>t.classList.remove('drawn','hit'));$('lastWin').textContent=money(0);$('hitSummary').textContent='Drawing…';status.textContent='The balls are dropping…';const reels=[...$('reels').children];reels.forEach(r=>r.classList.add('spinning'));const pool=Array.from({length:80},(_,i)=>i+1);for(let i=0;i<20;i++){const j=i+Math.floor(Math.random()*(80-i));[pool[i],pool[j]]=[pool[j],pool[i]];const num=pool[i];state.drawn.push(num);const tile=tiles[num-1];tile.classList.add('spinning');tone(720+Math.random()*160,.16,'sine',.055);await wait(105);tile.classList.remove('spinning');tile.classList.add('drawn');if(state.selected.has(num))tile.classList.add('hit');}const hits=state.drawn.filter(n=>state.selected.has(n)).length;const base=paytable[state.selected.size]?.[hits]||0;const zoneHit=state.drawn.some(n=>n%10===0);const mult=zoneHit?10:(base>=25?5:base>=5?3:base>0?2:1);const reelValues=[1,2,3,5,10];reels.forEach((r,i)=>{r.textContent=`${reelValues[Math.floor(Math.random()*reelValues.length)]}×`;r.classList.remove('spinning')});const win=Number((wager*base*mult).toFixed(2));state.pending=win;state.bonus=win>0?Math.min(120,Math.max(1,hits*4+(zoneHit?10:0))):0;$('lastWin').textContent=money(win);$('hitSummary').textContent=`${hits} hit${hits===1?'':'s'} · ${mult}× multiplier`;status.textContent=win>0?`You hit ${hits} number${hits===1?'':'s'}! Collect your ${money(win)} demo payout.`:`${hits} hits — no demo payout this round. Try again.`;update();state.busy=false;if(win>0){tone(880,.25,'triangle',.08);$('bonusTitle').textContent=zoneHit?'ROYAL 10× BONUS!':'NICE HIT!';$('bonusMessage').textContent=`${hits} hits · ${mult}× multiplier · ${money(win)} potential demo payout${state.bonus?` · ${state.bonus} bonus games awarded (demo)`:''}`;$('bonusReels').innerHTML='';for(let i=0;i<3;i++){const reel=document.createElement('span');reel.className='reel spinning';reel.textContent='★';$('bonusReels').appendChild(reel)}$('bonus').classList.add('show');await wait(1200);$('bonusReels').querySelectorAll('.reel').forEach((r,i)=>{r.classList.remove('spinning');r.textContent=`${i===1?mult:reelValues[Math.floor(Math.random()*reelValues.length)]}×`})}});
-      payoutButton.addEventListener('click',()=>{if(state.pending<=0)return;state.balance+=state.pending;status.textContent=`${money(state.pending)} demo credits added to your demo balance. They have no cash value.`;state.pending=0;update();tone(660,.18,'triangle')});
-      $('cashout').addEventListener('click',()=>window.open(paypalUrl,'_blank','noopener,noreferrer'));
-      $('cashHandler').addEventListener('click',()=>{status.textContent='No cash handler is configured. This demo cannot accept deposits or process cash-outs.'});
-      $('sound').addEventListener('click',(e)=>{state.sound=!state.sound;e.currentTarget.textContent=`Sound: ${state.sound?'on':'off'}`;e.currentTarget.setAttribute('aria-pressed',String(state.sound));if(state.sound)tone(550)});
-      $('closeBonus').addEventListener('click',()=>$('bonus').classList.remove('show'));$('bonus').addEventListener('click',e=>{if(e.target===$('bonus'))$('bonus').classList.remove('show')});
-      update();
+      const els = {
+        board: $('board'), status: $('status'), wager: $('wager'), balance: $('balance'),
+        pending: $('pendingWin'), bonus: $('bonusCount'), potential: $('potential'),
+        pickCount: $('pickCount'), hitSummary: $('hitSummary'), collect: $('collect'),
+        draw: $('draw'), mainReels: $('mainReels'), overlay: $('bonusOverlay'),
+        bonusTitle: $('bonusTitle'), bonusMessage: $('bonusMessage'), bonusReels: $('bonusReels')
+      };
+      const state = {
+        balance: 100,
+        selected: new Set(),
+        drawn: [],
+        pending: 0,
+        bonusGames: 0,
+        busy: false,
+        sound: true,
+        audioContext: null,
+        lastMultiplier: 1
+      };
+      const tiles = [];
+      const money = (value) => `$${Number(value).toFixed(2)}`;
+      const wait = (milliseconds) => new Promise((resolve) => setTimeout(resolve, milliseconds));
+
+      function safeLoad() {
+        try {
+          const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
+          if (saved && Number.isFinite(saved.balance) && saved.balance >= 0) {
+            state.balance = saved.balance;
+            state.bonusGames = Number.isInteger(saved.bonusGames) && saved.bonusGames >= 0 ? saved.bonusGames : 0;
+          }
+        } catch (_error) {
+          // Private browsing or blocked storage: play still works in memory.
+        }
+      }
+
+      function save() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify({
+            balance: Number(state.balance.toFixed(2)),
+            bonusGames: state.bonusGames
+          }));
+        } catch (_error) {
+          // Storage is optional; the current page session remains usable.
+        }
+      }
+
+      function renderStats() {
+        els.balance.textContent = money(state.balance);
+        els.pending.textContent = money(state.pending);
+        els.potential.textContent = money(state.pending);
+        els.bonus.textContent = String(state.bonusGames);
+        els.pickCount.textContent = `${state.selected.size} / ${MAX_PICKS} selected`;
+        els.collect.disabled = state.pending <= 0 || state.busy;
+        els.draw.disabled = state.busy;
+      }
+
+      function createBoard() {
+        for (let number = 1; number <= 80; number += 1) {
+          const button = document.createElement('button');
+          button.type = 'button';
+          button.className = 'number';
+          button.textContent = String(number);
+          button.setAttribute('aria-label', `Number ${number}`);
+          button.setAttribute('aria-pressed', 'false');
+          button.addEventListener('click', () => togglePick(number));
+          els.board.appendChild(button);
+          tiles[number] = button;
+        }
+      }
+
+      function togglePick(number) {
+        if (state.busy) return;
+        const tile = tiles[number];
+        if (state.selected.has(number)) {
+          state.selected.delete(number);
+          tile.classList.remove('selected');
+          tile.setAttribute('aria-pressed', 'false');
+        } else if (state.selected.size < MAX_PICKS) {
+          state.selected.add(number);
+          tile.classList.add('selected');
+          tile.setAttribute('aria-pressed', 'true');
+        } else {
+          els.status.textContent = `You can select up to ${MAX_PICKS} numbers.`;
+        }
+        renderStats();
+      }
+
+      function clearDrawStyles() {
+        for (let number = 1; number <= 80; number += 1) {
+          tiles[number].classList.remove('drawn', 'hit', 'bonus-hit', 'spinning');
+        }
+      }
+
+      function playTone(frequency, duration = .14, type = 'sine', volume = .045) {
+        if (!state.sound) return;
+        try {
+          const AudioContext = window.AudioContext || window.webkitAudioContext;
+          if (!AudioContext) return;
+          state.audioContext ||= new AudioContext();
+          const context = state.audioContext;
+          if (context.state === 'suspended') context.resume();
+          const oscillator = context.createOscillator();
+          const gain = context.createGain();
+          oscillator.type = type;
+          oscillator.frequency.setValueAtTime(frequency, context.currentTime);
+          oscillator.frequency.exponentialRampToValueAtTime(Math.max(90, frequency * .62), context.currentTime + duration);
+          gain.gain.setValueAtTime(volume, context.currentTime);
+          gain.gain.exponentialRampToValueAtTime(.001, context.currentTime + duration);
+          oscillator.connect(gain);
+          gain.connect(context.destination);
+          oscillator.start();
+          oscillator.stop(context.currentTime + duration);
+        } catch (_error) {
+          // Audio may be unavailable; visual gameplay remains functional.
+        }
+      }
+
+      function playWaterDrop() {
+        playTone(780 + Math.random() * 180, .18, 'sine', .055);
+      }
+
+      function makePayoutTable() {
+        const table = $('payoutTable');
+        const header = document.createElement('tr');
+        const first = document.createElement('th');
+        first.textContent = 'Picks / hits';
+        header.appendChild(first);
+        for (let hit = 0; hit <= 10; hit += 1) {
+          const cell = document.createElement('th');
+          cell.textContent = String(hit);
+          header.appendChild(cell);
+        }
+        table.appendChild(header);
+        for (let picks = 1; picks <= 10; picks += 1) {
+          const row = document.createElement('tr');
+          const title = document.createElement('th');
+          title.scope = 'row';
+          title.textContent = String(picks);
+          row.appendChild(title);
+          for (let hit = 0; hit <= 10; hit += 1) {
+            const cell = document.createElement('td');
+            const multiplier = PAYTABLE[picks][hit];
+            cell.textContent = multiplier ? `${multiplier}×` : '—';
+            row.appendChild(cell);
+          }
+          table.appendChild(row);
+        }
+      }
+
+      function shuffle(values) {
+        for (let index = values.length - 1; index > 0; index -= 1) {
+          const swapIndex = Math.floor(Math.random() * (index + 1));
+          [values[index], values[swapIndex]] = [values[swapIndex], values[index]];
+        }
+        return values;
+      }
+
+      function spinReels(container, values) {
+        const reels = [...container.children];
+        reels.forEach((reel) => {
+          reel.classList.add('spinning');
+          reel.textContent = `${MULTIPLIERS[Math.floor(Math.random() * MULTIPLIERS.length)]}×`;
+        });
+        return wait(1050).then(() => {
+          reels.forEach((reel, index) => {
+            reel.classList.remove('spinning');
+            reel.textContent = `${values[index]}×`;
+          });
+        });
+      }
+
+      function getWager() {
+        const wager = Number(els.wager.value);
+        if (!Number.isFinite(wager) || wager < 1 || wager > MAX_WAGER) {
+          els.status.textContent = `Enter a valid demo wager from $1 to $${MAX_WAGER}.`;
+          return null;
+        }
+        return Number(wager.toFixed(2));
+      }
+
+      async function drawRound() {
+        if (state.busy) return;
+        const wager = getWager();
+        if (wager === null) return;
+        if (state.selected.size === 0) {
+          els.status.textContent = 'Pick at least one number before starting a draw.';
+          return;
+        }
+        const usingBonus = state.bonusGames > 0;
+        if (!usingBonus && state.balance < wager) {
+          els.status.textContent = 'Not enough demo credits. Collect an available win or reset the demo balance.';
+          return;
+        }
+
+        state.busy = true;
+        state.pending = 0;
+        if (usingBonus) state.bonusGames -= 1;
+        else state.balance = Number((state.balance - wager).toFixed(2));
+        clearDrawStyles();
+        renderStats();
+        els.status.textContent = usingBonus ? 'Bonus round! The balls are dropping…' : 'The balls are dropping…';
+        els.hitSummary.textContent = 'Drawing…';
+        const reelNodes = [...els.mainReels.children];
+        reelNodes.forEach((reel) => reel.classList.add('spinning'));
+        const pool = shuffle(Array.from({ length: 80 }, (_, index) => index + 1));
+        state.drawn = pool.slice(0, DRAW_COUNT);
+
+        for (const number of state.drawn) {
+          const tile = tiles[number];
+          tile.classList.add('spinning');
+          playWaterDrop();
+          await wait(95);
+          tile.classList.remove('spinning');
+          tile.classList.add('drawn');
+          if (state.selected.has(number)) tile.classList.add('hit');
+          if (BONUS_NUMBERS.has(number)) tile.classList.add('bonus-hit');
+        }
+
+        const hits = state.drawn.filter((number) => state.selected.has(number)).length;
+        const baseMultiplier = PAYTABLE[state.selected.size]?.[hits] || 0;
+        const bonusHit = state.drawn.some((number) => state.selected.has(number) && BONUS_NUMBERS.has(number));
+        const reelResults = [1, 1, 1];
+        if (baseMultiplier > 0) {
+          reelResults[0] = MULTIPLIERS[Math.floor(Math.random() * MULTIPLIERS.length)];
+          reelResults[1] = MULTIPLIERS[Math.floor(Math.random() * MULTIPLIERS.length)];
+          reelResults[2] = bonusHit ? 10 : MULTIPLIERS[Math.floor(Math.random() * MULTIPLIERS.length)];
+        }
+        state.lastMultiplier = reelResults.reduce((product, multiplier) => product * multiplier, 1);
+        const baseWin = wager * baseMultiplier;
+        state.pending = Number((baseWin * state.lastMultiplier).toFixed(2));
+        if (bonusHit) state.bonusGames = Math.min(120, state.bonusGames + 5);
+
+        await spinReels(els.mainReels, reelResults);
+        els.hitSummary.textContent = `${hits} hit${hits === 1 ? '' : 's'} · ${baseMultiplier || 0}× paytable · ${state.lastMultiplier}× reels`;
+        els.status.textContent = state.pending > 0
+          ? `You hit ${hits} number${hits === 1 ? '' : 's'}! Potential demo payout: ${money(state.pending)}.`
+          : `${hits} hit${hits === 1 ? '' : 's'} — no demo payout this round.`;
+        state.busy = false;
+        save();
+        renderStats();
+
+        if (state.pending > 0) {
+          playTone(bonusHit ? 1040 : 680, .28, 'triangle', .075);
+          if (bonusHit) {
+            els.bonusTitle.textContent = 'ROYAL BONUS!';
+            els.bonusMessage.textContent = `A bonus number hit! ${money(state.pending)} potential demo payout · 5 bonus plays added.`;
+            els.bonusReels.replaceChildren();
+            for (let index = 0; index < 3; index += 1) {
+              const reel = document.createElement('span');
+              reel.className = 'reel spinning';
+              reel.textContent = '★';
+              els.bonusReels.appendChild(reel);
+            }
+            els.overlay.classList.add('show');
+            await wait(900);
+            [...els.bonusReels.children].forEach((reel, index) => {
+              reel.classList.remove('spinning');
+              reel.textContent = `${reelResults[index]}×`;
+            });
+            $('closeBonus').focus();
+          }
+        }
+      }
+
+      function quickPick() {
+        if (state.busy) return;
+        clearPicks();
+        const numbers = shuffle(Array.from({ length: 80 }, (_, index) => index + 1)).slice(0, 6);
+        numbers.forEach((number) => togglePick(number));
+      }
+
+      function clearPicks() {
+        if (state.busy) return;
+        state.selected.clear();
+        for (let number = 1; number <= 80; number += 1) {
+          tiles[number].classList.remove('selected');
+          tiles[number].setAttribute('aria-pressed', 'false');
+        }
+        state.pending = 0;
+        els.hitSummary.textContent = 'Picks cleared';
+        renderStats();
+      }
+
+      function collectWin() {
+        if (state.busy || state.pending <= 0) return;
+        state.balance = Number((state.balance + state.pending).toFixed(2));
+        const amount = state.pending;
+        state.pending = 0;
+        els.status.textContent = `${money(amount)} demo credits added to your demo balance. Demo credits have no cash value.`;
+        playTone(660, .18, 'triangle');
+        save();
+        renderStats();
+      }
+
+      function resetDemo() {
+        if (state.busy) return;
+        state.balance = 100;
+        state.pending = 0;
+        state.bonusGames = 0;
+        state.drawn = [];
+        state.selected.clear();
+        for (let number = 1; number <= 80; number += 1) {
+          tiles[number].className = 'number';
+          tiles[number].setAttribute('aria-pressed', 'false');
+        }
+        els.hitSummary.textContent = 'No draw yet';
+        els.status.textContent = 'Demo reset to $100. No real money is involved.';
+        [...els.mainReels.children].forEach((reel) => { reel.textContent = '1×'; reel.classList.remove('spinning'); });
+        save();
+        renderStats();
+      }
+
+      function closeBonus() {
+        els.overlay.classList.remove('show');
+        $('draw').focus();
+      }
+
+      safeLoad();
+      createBoard();
+      makePayoutTable();
+      renderStats();
+      $('quickPick').addEventListener('click', quickPick);
+      $('clearPicks').addEventListener('click', clearPicks);
+      $('draw').addEventListener('click', drawRound);
+      $('collect').addEventListener('click', collectWin);
+      $('resetDemo').addEventListener('click', resetDemo);
+      $('cashHandler').addEventListener('click', () => {
+        els.status.textContent = 'No cash handler is configured. This demo cannot accept deposits or process cash-outs.';
+      });
+      $('paypalLink').addEventListener('click', (event) => {
+        // Keep the configured external link, but never present it as a winnings cash-out.
+        if (event.currentTarget.href !== PAYPAL_URL) event.currentTarget.href = PAYPAL_URL;
+      });
+      $('soundToggle').addEventListener('click', (event) => {
+        state.sound = !state.sound;
+        event.currentTarget.textContent = `Sound: ${state.sound ? 'on' : 'off'}`;
+        event.currentTarget.setAttribute('aria-pressed', String(state.sound));
+        if (state.sound) playWaterDrop();
+      });
+      $('closeBonus').addEventListener('click', closeBonus);
+      els.overlay.addEventListener('click', (event) => {
+        if (event.target === els.overlay) closeBonus();
+      });
+      document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape' && els.overlay.classList.contains('show')) closeBonus();
+      });
     })();
   </script>
 </body>
